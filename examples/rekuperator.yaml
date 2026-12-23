@@ -1,0 +1,349 @@
+# Odczyt rekuperatora Thessla Green AirPack przez Modbus dla Home Assistant.
+# Pakiet tworzy wszystkie encje, których domyślnie szuka karta.
+#
+# Dostosuj do siebie:
+#   host, port  – adres konwertera lub sterownika
+#   slave       – adres Modbus rekuperatora
+#   320         – maksymalny strumień Twojego modelu w m³/h (dwa szablony niżej)
+#
+# Zapis do urządzenia: tylko switch.rekuperator_praca i number.rekuperator_wydajnosc.
+
+modbus:
+  - type: tcp
+    host: 192.168.1.50
+    port: 502
+    name: reku
+    timeout: 5
+    delay: 2
+    sensors:
+      - name: "Rekuperator temperatura czerpnia"
+        unique_id: rekuperator_temperatura_czerpnia
+        slave: 10
+        address: 16
+        input_type: input
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: °C
+        scale: 0.1
+        precision: 1
+        device_class: temperature
+        state_class: measurement
+      - name: "Rekuperator temperatura nawiew"
+        unique_id: rekuperator_temperatura_nawiew
+        slave: 10
+        address: 17
+        input_type: input
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: °C
+        scale: 0.1
+        precision: 1
+        device_class: temperature
+        state_class: measurement
+      - name: "Rekuperator temperatura wywiew"
+        unique_id: rekuperator_temperatura_wywiew
+        slave: 10
+        address: 18
+        input_type: input
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: °C
+        scale: 0.1
+        precision: 1
+        device_class: temperature
+        state_class: measurement
+      - name: "Rekuperator temperatura za FPX"
+        unique_id: rekuperator_temperatura_za_fpx
+        slave: 10
+        address: 19
+        input_type: input
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: °C
+        scale: 0.1
+        precision: 1
+        device_class: temperature
+        state_class: measurement
+      - name: "Rekuperator temperatura PCB"
+        unique_id: rekuperator_temperatura_pcb
+        slave: 10
+        address: 22
+        input_type: input
+        data_type: int16
+        scan_interval: 59
+        unit_of_measurement: °C
+        scale: 0.1
+        precision: 1
+        device_class: temperature
+        state_class: measurement
+      - name: "Rekuperator strumień nawiew"
+        unique_id: rekuperator_strumien_nawiew
+        slave: 10
+        address: 256
+        input_type: holding
+        scan_interval: 2
+        data_type: int16
+        unit_of_measurement: m³/h
+        device_class: volume_flow_rate
+        state_class: measurement
+        scale: 1
+        precision: 0
+      - name: "Rekuperator strumień wywiew"
+        unique_id: rekuperator_strumien_wywiew
+        slave: 10
+        address: 257
+        input_type: holding
+        scan_interval: 2
+        data_type: int16
+        unit_of_measurement: m³/h
+        device_class: volume_flow_rate
+        state_class: measurement
+        scale: 1
+        precision: 0
+      - name: "Rekuperator prędkość ręczna"
+        unique_id: rekuperator_predkosc_reczna
+        scan_interval: 5
+        data_type: int16
+        unit_of_measurement: "%"
+        slave: 10
+        address: 4210
+        input_type: holding
+        state_class: measurement
+      - name: "Rekuperator FPX flaga"
+        unique_id: rekuperator_fpx_flaga
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: ""
+        slave: 10
+        address: 4192
+        input_type: holding
+      - name: "Rekuperator FPX tryb"
+        unique_id: rekuperator_fpx_tryb
+        scan_interval: 29
+        data_type: int16
+        unit_of_measurement: ""
+        slave: 10
+        address: 4198
+        input_type: holding
+      - name: "Rekuperator alarm"
+        unique_id: rekuperator_alarm
+        scan_interval: 63
+        slave: 10
+        data_type: int16
+        address: 8192
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator błąd"
+        unique_id: rekuperator_blad
+        scan_interval: 63
+        slave: 10
+        address: 8193
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator FPX zabezpieczenie termiczne"
+        unique_id: rekuperator_fpx_zabezpieczenie_termiczne
+        scan_interval: 63
+        slave: 10
+        address: 8208
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator awaria wentylatora nawiewu"
+        unique_id: rekuperator_awaria_wentylatora_nawiewu
+        scan_interval: 63
+        slave: 10
+        address: 8222
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator awaria wentylatora wywiewu"
+        unique_id: rekuperator_awaria_wentylatora_wywiewu
+        scan_interval: 63
+        slave: 10
+        address: 8223
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator awaria CF nawiewu"
+        unique_id: rekuperator_awaria_cf_nawiewu
+        scan_interval: 63
+        slave: 10
+        address: 8330
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator awaria CF wywiewu"
+        unique_id: rekuperator_awaria_cf_wywiewu
+        scan_interval: 63
+        slave: 10
+        address: 8331
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+      - name: "Rekuperator wymiana filtrów"
+        unique_id: rekuperator_wymiana_filtrow
+        scan_interval: 63
+        slave: 10
+        address: 8444
+        data_type: int16
+        input_type: holding
+        unit_of_measurement: ""
+    binary_sensors:
+      - name: "Rekuperator siłownik bypassu"
+        unique_id: rekuperator_silownik_bypassu
+        scan_interval: 21
+        slave: 10
+        address: 9
+      - name: "Rekuperator potwierdzenie pracy"
+        unique_id: rekuperator_potwierdzenie_pracy
+        scan_interval: 1
+        slave: 10
+        address: 11
+    switches:
+      - name: "Rekuperator praca"
+        unique_id: rekuperator_praca
+        scan_interval: 5
+        slave: 10
+        address: 4387
+        command_on: 1
+        command_off: 0
+        verify:
+
+template:
+  - sensor:
+      - name: "Rekuperator sprawność"
+        unique_id: rekuperator_sprawnosc
+        icon: "mdi:percent"
+        unit_of_measurement: "%"
+        state_class: measurement
+        # Sprawność liczona tylko, gdy ma sens:
+        #  - bypass zamknięty (powietrze idzie przez wymiennik),
+        #  - wszystkie 3 temperatury dostępne,
+        #  - różnica wywiew–czerpnia ≥ 3 K (przy mniejszej wynik to szum / dzielenie przez ~0).
+        # W pozostałych przypadkach encja jest „niedostępna” zamiast 0 – nie psuje średnich w statystykach.
+        availability: >
+          {% set t1 = states('sensor.rekuperator_temperatura_czerpnia') | float(none) %}
+          {% set t3 = states('sensor.rekuperator_temperatura_wywiew') | float(none) %}
+          {{ is_state('binary_sensor.rekuperator_silownik_bypassu', 'off')
+             and has_value('sensor.rekuperator_temperatura_nawiew')
+             and t1 is not none and t3 is not none
+             and (t3 - t1) | abs >= 3 }}
+        state: >
+          {% set t1 = states('sensor.rekuperator_temperatura_czerpnia') | float %}
+          {% set t2 = states('sensor.rekuperator_temperatura_nawiew') | float %}
+          {% set t3 = states('sensor.rekuperator_temperatura_wywiew') | float %}
+          {% set e = (t2 - t1) / (t3 - t1) * 100 %}
+          {{ ([0, e, 100] | sort)[1] | round(1) }}
+
+      - name: "Rekuperator wysterowanie nawiew"
+        unique_id: rekuperator_wysterowanie_nawiew
+        icon: "mdi:percent"
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ has_value('sensor.rekuperator_strumien_nawiew') }}"
+        state: >
+          {{ (states('sensor.rekuperator_strumien_nawiew') | float * 100 / 320) | round(0) | int }}
+
+      - name: "Rekuperator wysterowanie wywiew"
+        unique_id: rekuperator_wysterowanie_wywiew
+        icon: "mdi:percent"
+        unit_of_measurement: "%"
+        state_class: measurement
+        availability: "{{ has_value('sensor.rekuperator_strumien_wywiew') }}"
+        state: >
+          {{ (states('sensor.rekuperator_strumien_wywiew') | float * 100 / 320) | round(0) | int }}
+
+      - name: "Rekuperator odzyskana moc"
+        unique_id: rekuperator_odzyskana_moc
+        icon: "mdi:heat-wave"
+        unit_of_measurement: "W"
+        device_class: power
+        state_class: measurement
+        availability: >
+          {{ has_value('binary_sensor.rekuperator_silownik_bypassu')
+             and has_value('sensor.rekuperator_strumien_nawiew')
+             and has_value('sensor.rekuperator_temperatura_czerpnia')
+             and has_value('sensor.rekuperator_temperatura_nawiew') }}
+        state: >
+          {% if is_state('binary_sensor.rekuperator_silownik_bypassu', 'off') %}
+            {% set flow = states('sensor.rekuperator_strumien_nawiew') | float %}
+            {% set tcz = states('sensor.rekuperator_temperatura_czerpnia') | float %}
+            {% set tn = states('sensor.rekuperator_temperatura_nawiew') | float %}
+            {{ ((tn - tcz) | abs * flow * 1200 / 3600) | round(0) | int }}
+          {% else %}
+            0
+          {% endif %}
+
+  - binary_sensor:
+      - name: "Rekuperator usterka"
+        unique_id: rekuperator_usterka
+        device_class: problem
+        icon: mdi:alert-circle
+        state: >
+          {% set flagi = [
+            'sensor.rekuperator_alarm',
+            'sensor.rekuperator_blad',
+            'sensor.rekuperator_awaria_wentylatora_nawiewu',
+            'sensor.rekuperator_awaria_wentylatora_wywiewu',
+            'sensor.rekuperator_awaria_cf_nawiewu',
+            'sensor.rekuperator_awaria_cf_wywiewu',
+            'sensor.rekuperator_fpx_zabezpieczenie_termiczne'
+          ] %}
+          {{ flagi | map('states') | map('float', 0) | select('>', 0) | list | count > 0 }}
+        attributes:
+          usterki: >
+            {% set nazwy = {
+              'sensor.rekuperator_alarm': 'alarm',
+              'sensor.rekuperator_blad': 'błąd sterownika',
+              'sensor.rekuperator_awaria_wentylatora_nawiewu': 'awaria wentylatora nawiewu',
+              'sensor.rekuperator_awaria_wentylatora_wywiewu': 'awaria wentylatora wywiewu',
+              'sensor.rekuperator_awaria_cf_nawiewu': 'awaria CF nawiewu',
+              'sensor.rekuperator_awaria_cf_wywiewu': 'awaria CF wywiewu',
+              'sensor.rekuperator_fpx_zabezpieczenie_termiczne': 'zabezpieczenie termiczne FPX'
+            } %}
+            {% set ns = namespace(lista=[]) %}
+            {% for e, n in nazwy.items() if states(e) | float(0) > 0 %}
+              {% set ns.lista = ns.lista + [n] %}
+            {% endfor %}
+            {{ ns.lista }}
+
+      - name: "Rekuperator nie pracuje"
+        unique_id: rekuperator_nie_pracuje
+        device_class: problem
+        icon: mdi:fan-off
+        delay_on: "00:03:00"
+        state: >
+          {{ not is_state('switch.rekuperator_praca', 'off')
+             and not is_state('binary_sensor.rekuperator_potwierdzenie_pracy', 'on') }}
+        attributes:
+          powod: >
+            {% if states('binary_sensor.rekuperator_potwierdzenie_pracy') in ['unavailable', 'unknown'] %}
+              brak łączności z rekuperatorem (zasilanie lub konwerter Modbus)
+            {% else %}
+              sterownik nie potwierdza pracy (włączony, ale nie pracuje)
+            {% endif %}
+
+      - name: "Rekuperator wymiana filtrów wymagana"
+        unique_id: rekuperator_wymiana_filtrow_wymagana
+        device_class: problem
+        icon: mdi:air-filter
+        state: "{{ states('sensor.rekuperator_wymiana_filtrow') | float(0) > 0 }}"
+
+  - number:
+      - name: "Rekuperator wydajność"
+        unique_id: rekuperator_wydajnosc
+        icon: mdi:fan
+        unit_of_measurement: "%"
+        min: 10
+        max: 100
+        step: 10
+        availability: "{{ has_value('sensor.rekuperator_predkosc_reczna') }}"
+        state: "{{ states('sensor.rekuperator_predkosc_reczna') | int(0) }}"
+        set_value:
+          - action: modbus.write_register
+            data:
+              hub: reku
+              slave: 10
+              address: 4210
+              value: "{{ value | int }}"
