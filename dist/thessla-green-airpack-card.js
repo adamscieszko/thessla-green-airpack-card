@@ -9,7 +9,7 @@
  *   odbicie: true|false             – odbicie lustrzane, czerpnia po prawej
  *   entities: { klucz: encja }      – nadpisanie domyślnych encji
  */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const DEFAULT_ENTITIES = {
   czerpnia: "sensor.rekuperator_temperatura_czerpnia",
