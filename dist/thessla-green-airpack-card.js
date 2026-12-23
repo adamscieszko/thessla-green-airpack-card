@@ -6,9 +6,10 @@
  *   animacje: true|false            – ruch powietrza i wentylatorów
  *   szacuj_wyrzutnie: true|false    – temperatura wyrzutni liczona z bilansu
  *   bypass_strumien: nawiew|wywiew  – który strumień omija wymiennik
+ *   odbicie: true|false             – odbicie lustrzane, czerpnia po prawej
  *   entities: { klucz: encja }      – nadpisanie domyślnych encji
  */
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 
 const DEFAULT_ENTITIES = {
   czerpnia: "sensor.rekuperator_temperatura_czerpnia",
@@ -35,6 +36,7 @@ const LABELS = {
   animacje: "Animacje",
   szacuj_wyrzutnie: "Szacuj temperaturę wyrzutni",
   bypass_strumien: "Strumień omijający wymiennik przy otwartym bypassie",
+  odbicie: "Odbicie lustrzane (czerpnia po prawej)",
   czerpnia: "Temperatura czerpni",
   za_fpx: "Temperatura za FPX",
   nawiew: "Temperatura nawiewu",
@@ -45,7 +47,7 @@ const LABELS = {
   went_wywiew: "Wysterowanie wentylatora wywiewu",
   sprawnosc: "Sprawność odzysku",
   moc: "Odzyskana moc",
-  pcb: "Temperatura elektroniki",
+  pcb: "Temperatura otoczenia centrali",
   wydajnosc: "Wydajność",
   bypass: "Siłownik bypassu",
   fpx_flaga: "FPX: praca (0/1)",
@@ -151,7 +153,7 @@ const STYLE = `
   .chip.open { border-color: #34c4e0; }
 `;
 
-function svgMarkup(L, uid, bypassExtract) {
+function svgMarkup(L, uid, bypassExtract, mirror) {
   const { W, H, top, bot, pipe, box, fs, pad } = L;
   const [hl, hr, ht, hb, hc] = L.hex;
   const cx = (hl + hr) / 2, cy = (top + bot) / 2;
@@ -191,7 +193,11 @@ function svgMarkup(L, uid, bypassExtract) {
   const coil = `M${L.fpx - fw * 0.25},${top - fh * 0.34} ` + [0, 1, 2, 3].map((i) =>
     `l${(i % 2 ? -1 : 1) * fw * 0.5},${fh * 0.085} l0,${fh * 0.085}`).join(" ");
 
-  const read = (side, ys, name, temp, det) => {
+  // Odbijamy samą grafikę; teksty zostają czytelne, a odczyty zmieniają stronę
+  const flip = mirror ? `transform="translate(${W},0) scale(-1,1)"` : "";
+  const unflip = mirror ? `transform="translate(${2 * L.fpx},0) scale(-1,1)"` : "";
+  const read = (intakeSide, ys, name, temp, det) => {
+    const side = mirror ? -intakeSide : intakeSide;
     const x = side < 0 ? pad : W - pad, a = side < 0 ? "start" : "end";
     const w = L === WIDE ? 190 : 175;
     const t = (cls, y, size, id, txt = "") =>
@@ -214,6 +220,7 @@ function svgMarkup(L, uid, bypassExtract) {
   return `<svg viewBox="0 0 ${W} ${H}" role="group" aria-label="Schemat rekuperatora">
     <defs>${grad("gs", hl, hr)}${grad("ge", hr, hl)}
       <clipPath id="${uid}-hx"><polygon points="${hex}"/></clipPath></defs>
+    <g ${flip}>
     <rect class="box" x="${box[0]}" y="${box[1]}" width="${box[2]}" height="${box[3]}" rx="16"/>
     <polygon class="hex" points="${hex}"/>
     <g clip-path="url(#${uid}-hx)">${plates}</g>
@@ -226,8 +233,9 @@ function svgMarkup(L, uid, bypassExtract) {
     ${filter(L.filter[0])}${filter(L.filter[1])}
     <g class="fpx" data-e="za_fpx"><rect x="${L.fpx - fw / 2}" y="${top - fh / 2}" width="${fw}" height="${fh}" rx="4"/>
       <path class="coil" d="${coil}"/>
-      <text id="fpx-t" x="${L.fpx}" y="${top - fh / 2 - 9}" text-anchor="middle" font-size="${fs.small}"></text></g>
+      <text id="fpx-t" ${unflip} x="${L.fpx}" y="${top - fh / 2 - 9}" text-anchor="middle" font-size="${fs.small}"></text></g>
     ${fan(L.fan[0], "fan-ext", "went_wywiew")}${fan(L.fan[1], "fan-sup", "went_nawiew")}
+    </g>
     <g data-e="sprawnosc"><circle class="ring" cx="${cx}" cy="${cy}" r="${L.ring}"/>
       <circle cx="${cx}" cy="${cy}" r="${L.ring - 3}" fill="none" stroke="var(--divider-color,#555)" stroke-width="5"/>
       <circle id="arc" cx="${cx}" cy="${cy}" r="${L.ring - 3}" fill="none" stroke="var(--success-color,#43a047)" stroke-width="5"
@@ -260,7 +268,7 @@ class RekuperatorCard extends HTMLElement {
     }
     const unknown = Object.keys(config.entities || {}).filter((k) => !(k in DEFAULT_ENTITIES));
     if (unknown.length) throw new Error(`thessla-green-airpack-card: nieznane klucze encji: ${unknown.join(", ")}`);
-    this._config = { animacje: true, szacuj_wyrzutnie: true, bypass_strumien: "nawiew", ...config };
+    this._config = { animacje: true, szacuj_wyrzutnie: true, bypass_strumien: "nawiew", odbicie: false, ...config };
     // Puste pole w edytorze oznacza encję domyślną
     const own = Object.entries(config.entities || {}).filter(([, id]) => id);
     this._ent = { ...DEFAULT_ENTITIES, ...Object.fromEntries(own) };
@@ -299,6 +307,7 @@ class RekuperatorCard extends HTMLElement {
         { name: "szacuj_wyrzutnie", default: true, selector: { boolean: {} } },
         { name: "bypass_strumien", default: "nawiew", selector: { select: { mode: "dropdown", options: [
           { value: "nawiew", label: "Nawiew" }, { value: "wywiew", label: "Wywiew" }] } } },
+        { name: "odbicie", default: false, selector: { boolean: {} } },
         { type: "expandable", name: "entities", title: "Encje", flatten: false,
           schema: Object.entries(DEFAULT_ENTITIES).map(([name, id]) => ({
             name, selector: { entity: { filter: { domain: id.split(".")[0] } } } })) },
@@ -318,10 +327,10 @@ class RekuperatorCard extends HTMLElement {
       <div class="alerts">${chip("a-fault", "usterka", "Usterka", "error hidden")}
         ${chip("a-stop", "nie_pracuje", "Rekuperator nie pracuje", "error hidden")}
         ${chip("a-filt", "filtry", "Filtry", "warn hidden")}</div>
-      <div id="stage">${svgMarkup(L, this._uid, this._config.bypass_strumien === "wywiew")}</div>
+      <div id="stage">${svgMarkup(L, this._uid, this._config.bypass_strumien === "wywiew", this._config.odbicie)}</div>
       <div class="bar">${chip("c-perf", "wydajnosc", "Wydajność")}${chip("c-pow", "moc", "Odzyskana moc")}
         ${chip("c-byp", "bypass", "Bypass")}${chip("c-fpx", "fpx_tryb", "Nagrzewnica FPX")}
-        ${chip("c-pcb", "pcb", "Elektronika")}</div></ha-card>`;
+        ${chip("c-pcb", "pcb", "Otoczenie centrali")}</div></ha-card>`;
     const open = (ev) => {
       const key = ev.target.closest?.("[data-e]")?.dataset.e;
       if (!key) return;
