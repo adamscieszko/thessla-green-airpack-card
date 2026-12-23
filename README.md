@@ -58,6 +58,7 @@ grid_options:
 | `animacje` | `true` | Ruch powietrza i wentylatorów |
 | `szacuj_wyrzutnie` | `true` | Temperatura wyrzutni z bilansu ciepła, bez kondensacji |
 | `bypass_strumien` | `nawiew` | Strumień omijający wymiennik: `nawiew` lub `wywiew` |
+| `odbicie` | `false` | Odbicie lustrzane schematu: czerpnia i wyrzutnia po prawej, wywiew i nawiew po lewej |
 | `entities` | patrz niżej | Mapa `klucz: encja`; pominięte klucze mają wartości domyślne |
 
 ### Encje
